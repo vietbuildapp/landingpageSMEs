@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DMP SME - Hệ Thống Quản Lý Doanh Nghiệp & Hộ Kinh Doanh</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Cấu hình Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    animation: {
+                        blob: "blob 7s infinite",
+                        'float': "float 6s ease-in-out infinite",
+                    },
+                    keyframes: {
+                        blob: {
+                            "0%": { transform: "translate(0px, 0px) scale(1)" },
+                            "33%": { transform: "translate(30px, -50px) scale(1.1)" },
+                            "66%": { transform: "translate(-20px, 20px) scale(0.9)" },
+                            "100%": { transform: "translate(0px, 0px) scale(1)" }
+                        },
+                        float: {
+                            "0%, 100%": { transform: "translateY(0)" },
+                            "50%": { transform: "translateY(-20px)" },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Import Map để dùng React & Lucide từ CDN -->
+    <script type="importmap">
+        {
+            "imports": {
+                "react": "https://esm.sh/react@18.2.0",
+                "react-dom/client": "https://esm.sh/react-dom@18.2.0/client",
+                "lucide-react": "https://esm.sh/lucide-react@0.344.0"
+            }
+        }
+    </script>
+
+    <!-- Babel để biên dịch JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <style>
+        /* Custom scrollbar cho đẹp */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b; 
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <!-- Main Application Code -->
+    <script type="text/babel" data-type="module">
+        import React, { useState, useEffect } from 'react';
+        import { createRoot } from 'react-dom/client';
+        import { 
+            LayoutDashboard, 
+            TrendingUp, 
+            Package, 
+            Users, 
+            MessageSquare, 
+            Settings, 
+            CheckCircle, 
+            PlayCircle, 
+            Zap, 
+            ShieldCheck,
+            ChevronDown, 
+            ChevronUp, 
+            MapPin, 
+            Phone, 
+            CreditCard,
+            Facebook,
+            Youtube,
+            Menu,
+            X,
+            ShoppingCart,
+            BarChart3,
+            Wallet,
+            Store,
+            Briefcase,
+            Scissors,
+            Coffee,
+            Smartphone
+        } from 'lucide-react';
+
+        // Icon TikTok custom
+        const TikTokIcon = ({ className }) => (
+            <svg 
+                xmlns="http://www.w3.org/2000/svg" 
+                width="24" 
+                height="24" 
+                viewBox="0 0 24 24" 
+                fill="none" 
+                stroke="currentColor" 
+                strokeWidth="2" 
+                strokeLinecap="round" 
+                strokeLinejoin="round" 
+                className={className}
+            >
+                <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
+            </svg>
+        );
+
+        const App = () => {
+            const [isMenuOpen, setIsMenuOpen] = useState(false);
+            const [activeFaq, setActiveFaq] = useState(null);
+
+            const toggleFaq = (index) => {
+                setActiveFaq(activeFaq === index ? null : index);
+            };
+
+            const scrollToSection = (id) => {
+                setIsMenuOpen(false);
+                const element = document.getElementById(id);
+                if (element) {
+                    element.scrollIntoView({ behavior: 'smooth' });
+                }
+            };
+
+            return (
+                <div className="font-sans text-gray-800 bg-slate-50 antialiased selection:bg-blue-600 selection:text-white">
+                    {/* Navigation */}
+                    <nav className="fixed w-full z-50 bg-white/95 backdrop-blur-md shadow-sm border-b border-slate-200">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div className="flex justify-between items-center h-20">
+                                {/* Logo */}
+                                <div className="flex-shrink-0 flex items-center cursor-pointer" onClick={() => window.scrollTo(0,0)}>
+                                    <span className="text-2xl font-extrabold bg-gradient-to-r from-blue-700 to-cyan-600 bg-clip-text text-transparent">
+                                        DMP SME
+                                    </span>
+                                </div>
+
+                                {/* Desktop Menu */}
+                                <div className="hidden md:flex space-x-8 items-center">
+                                    <button onClick={() => scrollToSection('about')} className="text-slate-600 hover:text-blue-600 font-medium transition">Giới thiệu</button>
+                                    <button onClick={() => scrollToSection('benefits')} className="text-slate-600 hover:text-blue-600 font-medium transition">Lợi ích</button>
+                                    <button onClick={() => scrollToSection('features')} className="text-slate-600 hover:text-blue-600 font-medium transition">Tính năng</button>
+                                    <button onClick={() => scrollToSection('pricing')} className="text-slate-600 hover:text-blue-600 font-medium transition">Bảng giá</button>
+                                    <button 
+                                        onClick={() => scrollToSection('cta-footer')}
+                                        className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-full font-bold shadow-lg shadow-blue-600/30 transition transform hover:-translate-y-0.5"
+                                    >
+                                        Dùng thử miễn phí
+                                    </button>
+                                </div>
+
+                                {/* Mobile Menu Button */}
+                                <div className="md:hidden flex items-center">
+                                    <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="text-slate-600 hover:text-blue-600 p-2">
+                                        {isMenuOpen ? <X size={28} /> : <Menu size={28} />}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Mobile Menu Dropdown */}
+                        {isMenuOpen && (
+                            <div className="md:hidden bg-white border-t border-slate-100 absolute w-full shadow-lg">
+                                <div className="px-4 pt-2 pb-6 space-y-2">
+                                    <button onClick={() => scrollToSection('about')} className="block w-full text-left px-3 py-3 text-base font-medium text-slate-700 hover:bg-slate-50 hover:text-blue-600 rounded-md">Giới thiệu</button>
+                                    <button onClick={() => scrollToSection('benefits')} className="block w-full text-left px-3 py-3 text-base font-medium text-slate-700 hover:bg-slate-50 hover:text-blue-600 rounded-md">Lợi ích</button>
+                                    <button onClick={() => scrollToSection('features')} className="block w-full text-left px-3 py-3 text-base font-medium text-slate-700 hover:bg-slate-50 hover:text-blue-600 rounded-md">Tính năng</button>
+                                    <button onClick={() => scrollToSection('pricing')} className="block w-full text-left px-3 py-3 text-base font-medium text-slate-700 hover:bg-slate-50 hover:text-blue-600 rounded-md">Bảng giá</button>
+                                    <button 
+                                        onClick={() => scrollToSection('cta-footer')}
+                                        className="block w-full text-center mt-4 bg-blue-600 text-white px-5 py-3 rounded-lg font-bold shadow-md"
+                                    >
+                                        Dùng thử ngay
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+                    </nav>
+
+                    {/* SECTION 1: HERO SECTION */}
+                    <section className="relative pt-32 pb-20 lg:pt-40 lg:pb-28 overflow-hidden bg-slate-50">
+                        <div className="absolute inset-0 bg-gradient-to-br from-blue-50 to-cyan-50 -z-10"></div>
+                        
+                        {/* Blob Animations */}
+                        <div className="absolute top-20 right-0 -mr-20 w-96 h-96 bg-cyan-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob"></div>
+                        <div className="absolute top-40 left-0 -ml-20 w-80 h-80 bg-blue-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-2000"></div>
+
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+                            <span className="inline-block py-1 px-3 rounded-full bg-blue-100 text-blue-700 text-sm font-semibold mb-6 border border-blue-200">
+                                ✨ Giải pháp AI Management 2025
+                            </span>
+                            <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 mb-6 leading-tight">
+                                Giải Pháp Quản Lý <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-cyan-600">SME & Hộ Kinh Doanh</span><br className="hidden lg:block"/> Tự Động Hoá 80% Công Việc Nhờ AI
+                            </h1>
+                            <p className="mt-4 max-w-3xl mx-auto text-xl text-slate-600 mb-10 leading-relaxed">
+                                Quản lý bán hàng – tồn kho – dòng tiền – chăm sóc khách hàng – báo cáo doanh thu trên một nền tảng duy nhất. Dễ dùng, thông minh và tối ưu cho SME Việt Nam.
+                            </p>
+                            
+                            <div className="flex flex-col sm:flex-row justify-center gap-4 mb-16">
+                                <button 
+                                    onClick={() => scrollToSection('cta-footer')}
+                                    className="px-8 py-4 bg-blue-600 text-white rounded-full font-bold text-lg hover:bg-blue-700 shadow-xl shadow-blue-500/30 transition transform hover:-translate-y-1 flex items-center justify-center gap-2"
+                                >
+                                    <Zap size={20} />
+                                    Dùng thử miễn phí 7 ngày
+                                </button>
+                                <button 
+                                    className="px-8 py-4 bg-white text-slate-700 border border-slate-300 rounded-full font-bold text-lg hover:bg-slate-50 hover:border-slate-400 transition flex items-center justify-center gap-2"
+                                >
+                                    <PlayCircle size={20} />
+                                    Xem Demo Trực Quan
+                                </button>
+                            </div>
+                            
+                            {/* Dashboard Mockup - Represents Business Management */}
+                            <div className="relative mx-auto max-w-6xl animate-float">
+                                <div className="rounded-2xl overflow-hidden shadow-2xl border-4 border-white bg-slate-900 aspect-[16/9] md:aspect-[21/9] flex items-center justify-center relative">
+                                    {/* Mockup Content */}
+                                    <div className="absolute inset-0 bg-gradient-to-br from-slate-800 to-slate-900 opacity-90"></div>
+                                    <div className="grid grid-cols-3 gap-6 p-8 w-full max-w-4xl z-10 opacity-90">
+                                        <div className="bg-slate-800/80 p-4 rounded-lg border border-slate-700">
+                                            <div className="flex justify-between items-center mb-2">
+                                                <p className="text-slate-400 text-sm">Doanh thu hôm nay</p>
+                                                <TrendingUp className="text-green-400 w-4 h-4"/>
+                                            </div>
+                                            <p className="text-2xl font-bold text-white">12.500.000₫</p>
+                                        </div>
+                                        <div className="bg-slate-800/80 p-4 rounded-lg border border-slate-700">
+                                            <div className="flex justify-between items-center mb-2">
+                                                <p className="text-slate-400 text-sm">Đơn hàng mới</p>
+                                                <Package className="text-blue-400 w-4 h-4"/>
+                                            </div>
+                                            <p className="text-2xl font-bold text-white">45 Đơn</p>
+                                        </div>
+                                        <div className="bg-slate-800/80 p-4 rounded-lg border border-slate-700">
+                                            <div className="flex justify-between items-center mb-2">
+                                                <p className="text-slate-400 text-sm">Khách hàng mới</p>
+                                                <Users className="text-purple-400 w-4 h-4"/>
+                                            </div>
+                                            <p className="text-2xl font-bold text-white">+12</p>
+                                        </div>
+                                        <div className="col-span-3 bg-slate-800/80 p-4 rounded-lg border border-slate-700 h-32 flex items-center justify-center">
+                                            <p className="text-slate-500 italic">Biểu đồ tăng trưởng doanh thu theo thời gian thực...</p>
+                                        </div>
+                                    </div>
+                                    
+                                    {/* Floating AI Notification */}
+                                    <div className="absolute top-4 right-4 bg-white text-slate-800 p-3 rounded-lg shadow-lg flex items-center gap-3 text-sm font-medium z-20 animate-pulse">
+                                        <div className="bg-blue-100 p-1.5 rounded-full text-blue-600"><Zap size={16}/></div>
+                                        <div>AI: Dự báo doanh thu tuần này tăng 15%</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* SECTION 2: GIỚI THIỆU */}
+                    <section id="about" className="py-20 bg-white">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                                <div>
+                                    <h2 className="text-3xl font-bold text-slate-900 mb-6">Hệ Thống Quản Lý SME Là Gì?</h2>
+                                    <p className="text-lg text-slate-600 mb-6 leading-relaxed">
+                                        Là nền tảng quản lý toàn diện giúp chủ shop, hộ kinh doanh và doanh nghiệp nhỏ vận hành tinh gọn, hiệu quả. Thay vì dùng nhiều phần mềm rời rạc, bạn chỉ cần <span className="font-bold text-blue-600">DMP SME</span> để:
+                                    </p>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        {[
+                                            "Quản lý bán hàng & Đơn hàng",
+                                            "Quản lý kho & Tồn kho",
+                                            "Quản lý Thu – Chi & Dòng tiền",
+                                            "Tự động CSKH & Marketing",
+                                            "Báo cáo doanh thu Real-time",
+                                            "Dự đoán kinh doanh bằng AI"
+                                        ].map((item, index) => (
+                                            <div key={index} className="flex items-center">
+                                                <CheckCircle className="flex-shrink-0 w-5 h-5 text-green-500 mr-3" />
+                                                <span className="text-slate-700 font-medium">{item}</span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <div className="mt-8 bg-blue-50 border-l-4 border-blue-600 p-4 rounded-r-lg">
+                                        <p className="font-bold text-blue-800">Cam kết:</p>
+                                        <p className="text-blue-700">Tất cả tập trung trong một hệ thống dễ dùng – dễ quản lý – tối ưu chi phí.</p>
+                                    </div>
+                                </div>
+                                <div className="relative">
+                                    <div className="absolute inset-0 bg-gradient-to-tr from-blue-100 to-cyan-100 rounded-3xl transform rotate-3 scale-95 -z-10"></div>
+                                    <div className="bg-white rounded-2xl shadow-xl p-8 border border-slate-100 grid grid-cols-2 gap-4">
+                                        <div className="bg-slate-50 p-6 rounded-xl text-center hover:bg-blue-50 transition">
+                                            <Store className="w-12 h-12 mx-auto text-blue-600 mb-3" />
+                                            <h4 className="font-bold text-slate-800">Quản Lý Shop</h4>
+                                        </div>
+                                        <div className="bg-slate-50 p-6 rounded-xl text-center hover:bg-green-50 transition">
+                                            <Wallet className="w-12 h-12 mx-auto text-green-600 mb-3" />
+                                            <h4 className="font-bold text-slate-800">Quản Lý Tiền</h4>
+                                        </div>
+                                        <div className="bg-slate-50 p-6 rounded-xl text-center hover:bg-purple-50 transition">
+                                            <Users className="w-12 h-12 mx-auto text-purple-600 mb-3" />
+                                            <h4 className="font-bold text-slate-800">Chăm Sóc Khách</h4>
+                                        </div>
+                                        <div className="bg-slate-50 p-6 rounded-xl text-center hover:bg-orange-50 transition">
+                                            <BarChart3 className="w-12 h-12 mx-auto text-orange-600 mb-3" />
+                                            <h4 className="font-bold text-slate-800">Báo Cáo AI</h4>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* SECTION 3: LỢI ÍCH */}
+                    <section id="benefits" className="py-20 bg-slate-50">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div className="text-center mb-16">
+                                <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">Lợi Ích Cốt Lõi Cho SME & HKD</h2>
+                                <p className="text-slate-600 max-w-2xl mx-auto">Giải quyết nỗi đau vận hành thủ công, rời rạc của các chủ doanh nghiệp nhỏ.</p>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                                {[
+                                    {
+                                        icon: <LayoutDashboard className="w-8 h-8 text-white" />,
+                                        bg: "bg-blue-600",
+                                        title: "All-in-One Platform",
+                                        desc: "Không còn Excel rời rạc hay nhiều app chồng chéo. Quản lý mọi thứ (Kho, Tiền, Khách) tại một nơi duy nhất."
+                                    },
+                                    {
+                                        icon: <Smartphone className="w-8 h-8 text-white" />,
+                                        bg: "bg-green-600",
+                                        title: "Dễ Dùng & Tiện Lợi",
+                                        desc: "Giao diện tối giản, thân thiện. Chỉ mất 5 phút làm quen. Sử dụng mượt mà trên cả điện thoại và máy tính."
+                                    },
+                                    {
+                                        icon: <Zap className="w-8 h-8 text-white" />,
+                                        bg: "bg-yellow-500",
+                                        title: "AI Cảnh Báo Sớm",
+                                        desc: "Trợ lý AI tự động cảnh báo: tồn kho sắp hết, doanh thu giảm bất thường, khách hàng lâu không quay lại..."
+                                    },
+                                    {
+                                        icon: <TrendingUp className="w-8 h-8 text-white" />,
+                                        bg: "bg-purple-600",
+                                        title: "Tăng Doanh Thu",
+                                        desc: "Đo lường chính xác hiệu quả từng sản phẩm, nhân viên và chiến dịch Marketing để tối ưu lợi nhuận."
+                                    },
+                                    {
+                                        icon: <MessageSquare className="w-8 h-8 text-white" />,
+                                        bg: "bg-pink-500",
+                                        title: "CSKH Tự Động",
+                                        desc: "Hệ thống tự động nhắc lịch hẹn, gửi tin nhắn chúc mừng sinh nhật, upsell mà không cần nhân viên thao tác."
+                                    }
+                                ].map((item, index) => (
+                                    <div key={index} className="bg-white rounded-xl p-8 shadow-sm hover:shadow-md transition duration-300 border border-slate-100 group">
+                                        <div className={`${item.bg} w-14 h-14 rounded-2xl flex items-center justify-center mb-6 shadow-md group-hover:scale-110 transition duration-300`}>
+                                            {item.icon}
+                                        </div>
+                                        <h3 className="text-xl font-bold text-slate-900 mb-3">{item.title}</h3>
+                                        <p className="text-slate-600 leading-relaxed text-sm">{item.desc}</p>
+                                    </div>
+                                ))}
+                                
+                                {/* Special Card */}
+                                <div className="bg-gradient-to-br from-blue-600 to-cyan-600 rounded-xl p-8 shadow-lg text-white flex flex-col justify-center text-center">
+                                    <h3 className="text-xl font-bold mb-3">Bạn muốn trải nghiệm?</h3>
+                                    <p className="mb-6 text-blue-100 text-sm">Đăng ký ngay để nhận 7 ngày dùng thử miễn phí full tính năng.</p>
+                                    <button onClick={() => scrollToSection('cta-footer')} className="bg-white text-blue-700 px-4 py-3 rounded-lg font-bold hover:bg-slate-100 transition shadow-md w-full">
+                                        Dùng Thử Ngay
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* SECTION 4: TÍNH NĂNG CHI TIẾT */}
+                    <section id="features" className="py-20 bg-white">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <div className="text-center mb-16">
+                                <h2 className="text-3xl font-bold text-slate-900 mb-4">Tính Năng Mạnh Mẽ</h2>
+                                <p className="text-slate-600">Bộ công cụ hoàn chỉnh cho việc vận hành kinh doanh.</p>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                                {/* Feature 1 */}
+                                <div className="border border-slate-200 rounded-2xl p-6 hover:border-blue-500 transition duration-300 bg-slate-50">
+                                    <div className="flex items-center mb-4">
+                                        <ShoppingCart className="w-8 h-8 text-blue-600 mr-3" />
+                                        <h3 className="text-xl font-bold text-slate-900">Bán Hàng (POS)</h3>
+                                    </div>
+                                    <ul className="space-y-2 text-slate-600 text-sm">
+                                        <li className="flex items-start"><CheckCircle className="w-4 h-4 text-green-500 mr-2 mt-0.5"/> Bán hàng đa kênh tiện lợi</li>
+                                        <li className="flex items-start"><CheckCircle className="w-4 h-4 text-green-500 mr-2 mt-0.5"/> Thanh toán nhanh & In hoá đơn</li>
+                                        <li className="flex items-start"><CheckCircle className="w-4 h-4 text-green-500 mr-2 mt-0.5"/> Lưu trữ thông tin khách hàng</li>
+                                    </ul>
+                                </div>
+
+                                {/* Feature 2 */}
+                                <div className="border border-slate-200 rounded-2xl p-6 hover:border-blue-500 transition duration-300 bg-slate-50">
+                                    <div className="flex items-center mb-4">
+                                        <Package className="w-8 h-8 text-orange-600 mr-3" />
+                                        <h3 className="text-xl font-bold text-slate-900">Quản Lý Kho</h3>
+                                    </div>
+                                    <ul className="space-y-2 text-slate-600 text-sm">
+                                        <li className="flex items-start"><CheckCircle className="w-4 h-4 text-green-500 mr-2 mt-0.5"/> Theo dõi tồn kho Real-time</li>
+                                        <li className="flex items-start"><CheckCircle className="w-4 h-4 text-green-500 mr-2 mt-0.5"/> AI cảnh báo nhập hàng tự động</li>
+                                        <li className="flex items-start"><CheckCircle className="w-4 h-4 text-green-500 mr-2 mt-0.5"/> Quản lý theo lô, hạn sử dụng</li>
+                                    </ul>
+                                </div>
+
+                                {/* Feature 3 */}
+                                <div className="border border-slate-200 rounded-2xl p-6 hover:border-blue-500 transition duration-300 bg-slate-50">
+                                    <div className="flex items-center mb-4">
+                                        <LayoutDashboard className="w-8 h-8 text-purple-600 mr-3" />
+                                        <h3 className="text-xl font-bold text-slate-900">Quản Lý Đơn Hàng</h3>
+                                    </div>
+                                    <ul className="space-y-2 text-slate-600 text-sm">
+                                        <li className="flex items-start"><CheckCircle className="w-4 h-4 text-green-500 mr-2 mt-0.5"/> Tích hợp đơn Online/Offline</li>
+                                        <li className="flex items-start"><CheckCircle className="w-4 h-4 text-green-500 mr-2 mt-0.5"/> Theo dõi trạng thái vận chuyển</li>
+                                        <li className="flex items-start"><CheckCircle className="w-4 h-4 text-green-500 mr-2 mt-0.5"/> Thống kê hiệu quả từng kênh</li>
+                                    </ul>
+                                </div>
+
+                                {/* Feature 4 */}
+                                <div className="border border-slate-200 rounded-2xl p-6 hover:border-blue-500 transition duration-300 bg-slate-50">
+                                    <div className="flex items-center mb-4">
+                                        <Wallet className="w-8 h-8 text-green-600 mr-3" />
+                                        <h3 className="text-xl font-bold text-slate-900">Thu Chi & Dòng Tiền</h3>
+                                    </div>
+                                    <ul className="space-y-2 text-slate-600 text-sm">
+                                        <li className="flex items-start"><CheckCircle className="w-4 h-4 text-green-500 mr-2 mt-0.5"/> Ghi chép thu chi, đối soát mỗi ngày</li>
+                                        <li className="flex items-start"><CheckCircle className="w-4 h-4 text-green-500 mr-2 mt-0.5"/> Báo cáo Tiền mặt vs Chuyển khoản</li>
+                                        <li className="flex items-start"><CheckCircle className="w-4 h-4 text-green-500 mr-2 mt-0.5"/> Dự báo dòng tiền 30 ngày tới</li>
+                                    </ul>
+                                </div>
+
+                                {/* Feature 5 */}
+                                <div className="border border-slate-200 rounded-2xl p-6 hover:border-blue-500 transition duration-300 bg-slate-50">
+                                    <div className="flex items-center mb-4">
+                                        <BarChart3 className="w-8 h-8 text-red-600 mr-3" />
+                                        <h3 className="text-xl font-bold text-slate-900">Báo Cáo Doanh Thu</h3>
+                                    </div>
+                                    <ul className="space-y-2 text-slate-600 text-sm">
+                                        <li className="flex items-start"><CheckCircle className="w-4 h-4 text-green-500 mr-2 mt-0.5"/> Dashboard trực quan Real-time</li>
+                                        <li className="flex items-start"><CheckCircle className="w-4 h-4 text-green-500 mr-2 mt-0.5"/> Báo cáo Ngày/Tuần/Tháng</li>
+                                        <li className="flex items-start"><CheckCircle className="w-4 h-4 text-green-500 mr-2 mt-0.5"/> So sánh hiệu quả chi nhánh</li>
+                                    </ul>
+                                </div>
+
+                                {/* Feature 6 */}
+                                <div className="border border-slate-200 rounded-2xl p-6 hover:border-blue-500 transition duration-300 bg-slate-50">
+                                    <div className="flex items-center mb-4">
+                                        <Zap className="w-8 h-8 text-yellow-500 mr-3" />
+                                        <h3 className="text-xl font-bold text-slate-900">AI Marketing & CSKH</h3>
+                                    </div>
+                                    <ul className="space-y-2 text-slate-600 text-sm">
+                                        <li className="flex items-start"><CheckCircle className="w-4 h-4 text-green-500 mr-2 mt-0.5"/> Tự động nhắc lịch, gửi tin Upsell</li>
+                                        <li className="flex items-start"><CheckCircle className="w-4 h-4 text-green-500 mr-2 mt-0.5"/> Gửi SMS/Zalo chăm sóc khách</li>
+                                        <li className="flex items-start"><CheckCircle className="w-4 h-4 text-green-500 mr-2 mt-0.5"/> AI phân tích hành vi mua sắm</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* SECTION 5: ĐỐI TƯỢNG */}
+                    <section className="py-20 bg-slate-900 text-white">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <h2 className="text-3xl font-bold text-center mb-12">Hệ Thống Được Thiết Kế Cho Ai?</h2>
+                            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
+                                <div className="bg-slate-800 p-6 rounded-xl text-center border border-slate-700 hover:border-blue-500 transition">
+                                    <Store className="w-10 h-10 mx-auto text-blue-400 mb-3" />
+                                    <p className="font-semibold text-sm">Shop Thời Trang</p>
+                                </div>
+                                <div className="bg-slate-800 p-6 rounded-xl text-center border border-slate-700 hover:border-blue-500 transition">
+                                    <Coffee className="w-10 h-10 mx-auto text-orange-400 mb-3" />
+                                    <p className="font-semibold text-sm">F&B / Trà Sữa</p>
+                                </div>
+                                <div className="bg-slate-800 p-6 rounded-xl text-center border border-slate-700 hover:border-blue-500 transition">
+                                    <Scissors className="w-10 h-10 mx-auto text-pink-400 mb-3" />
+                                    <p className="font-semibold text-sm">Spa & Salon</p>
+                                </div>
+                                <div className="bg-slate-800 p-6 rounded-xl text-center border border-slate-700 hover:border-blue-500 transition">
+                                    <Smartphone className="w-10 h-10 mx-auto text-green-400 mb-3" />
+                                    <p className="font-semibold text-sm">Bán Online</p>
+                                </div>
+                                <div className="bg-slate-800 p-6 rounded-xl text-center border border-slate-700 hover:border-blue-500 transition">
+                                    <Briefcase className="w-10 h-10 mx-auto text-purple-400 mb-3" />
+                                    <p className="font-semibold text-sm">Hộ Kinh Doanh</p>
+                                </div>
+                                <div className="bg-slate-800 p-6 rounded-xl text-center border border-slate-700 hover:border-blue-500 transition">
+                                    <Users className="w-10 h-10 mx-auto text-yellow-400 mb-3" />
+                                    <p className="font-semibold text-sm">SME &lt; 20 NV</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* SECTION 6: CASE STUDY */}
+                    <section className="py-20 bg-blue-50">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <h2 className="text-3xl font-bold text-center text-slate-900 mb-12">Hiệu Quả Thực Tế (Case Study)</h2>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                                {/* Case 1 */}
+                                <div className="bg-white p-8 rounded-xl shadow-md">
+                                    <div className="flex items-center mb-4">
+                                        <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 mr-3">
+                                            <Store size={20} />
+                                        </div>
+                                        <h4 className="font-bold text-lg">Shop Thời Trang</h4>
+                                    </div>
+                                    <div className="space-y-3">
+                                        <div className="flex justify-between items-center border-b border-slate-100 pb-2">
+                                            <span className="text-slate-600">Doanh thu (60 ngày)</span>
+                                            <span className="text-green-600 font-bold">+35%</span>
+                                        </div>
+                                        <div className="flex justify-between items-center">
+                                            <span className="text-slate-600">Thất thoát hàng</span>
+                                            <span className="text-red-500 font-bold">-22%</span>
+                                        </div>
+                                    </div>
+                                    <p className="mt-4 text-sm text-slate-500 italic">"Kiểm soát kho chặt chẽ giúp chúng tôi giảm thất thoát đáng kể."</p>
+                                </div>
+
+                                {/* Case 2 */}
+                                <div className="bg-white p-8 rounded-xl shadow-md">
+                                    <div className="flex items-center mb-4">
+                                        <div className="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center text-orange-600 mr-3">
+                                            <Coffee size={20} />
+                                        </div>
+                                        <h4 className="font-bold text-lg">Cửa Hàng F&B</h4>
+                                    </div>
+                                    <div className="space-y-3">
+                                        <div className="flex justify-between items-center border-b border-slate-100 pb-2">
+                                            <span className="text-slate-600">Thời gian quản lý</span>
+                                            <span className="text-green-600 font-bold">-40%</span>
+                                        </div>
+                                        <div className="flex justify-between items-center">
+                                            <span className="text-slate-600">Báo cáo</span>
+                                            <span className="text-blue-600 font-bold">Tự động hóa</span>
+                                        </div>
+                                    </div>
+                                    <p className="mt-4 text-sm text-slate-500 italic">"Không còn phải đau đầu cộng sổ sách cuối ngày nữa."</p>
+                                </div>
+
+                                {/* Case 3 */}
+                                <div className="bg-white p-8 rounded-xl shadow-md">
+                                    <div className="flex items-center mb-4">
+                                        <div className="w-10 h-10 bg-pink-100 rounded-full flex items-center justify-center text-pink-600 mr-3">
+                                            <Scissors size={20} />
+                                        </div>
+                                        <h4 className="font-bold text-lg">Spa / Salon</h4>
+                                    </div>
+                                    <div className="space-y-3">
+                                        <div className="flex justify-between items-center border-b border-slate-100 pb-2">
+                                            <span className="text-slate-600">Khách quay lại</span>
+                                            <span className="text-green-600 font-bold">+28%</span>
+                                        </div>
+                                        <div className="flex justify-between items-center">
+                                            <span className="text-slate-600">CSKH</span>
+                                            <span className="text-blue-600 font-bold">AI Nhắc Lịch</span>
+                                        </div>
+                                    </div>
+                                    <p className="mt-4 text-sm text-slate-500 italic">"Hệ thống tự động nhắc khách đến lịch hẹn rất hiệu quả."</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* SECTION 7: BẢNG GIÁ */}
+                    <section id="pricing" className="py-20 bg-white">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <h2 className="text-3xl font-bold text-center text-slate-900 mb-12">Bảng Giá Linh Hoạt</h2>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                                {/* Free */}
+                                <div className="border border-slate-200 rounded-2xl p-8 hover:shadow-lg transition">
+                                    <h3 className="text-xl font-bold text-slate-900 mb-2">Gói Free</h3>
+                                    <p className="text-slate-500 text-sm mb-6">Trải nghiệm cơ bản</p>
+                                    <div className="text-3xl font-bold text-slate-900 mb-6">0đ</div>
+                                    <ul className="space-y-4 mb-8 text-sm">
+                                        <li className="flex items-center text-slate-700"><CheckCircle className="w-4 h-4 text-green-500 mr-2"/> Xem Demo hệ thống</li>
+                                        <li className="flex items-center text-slate-700"><CheckCircle className="w-4 h-4 text-green-500 mr-2"/> Sử dụng 1 chi nhánh</li>
+                                        <li className="flex items-center text-slate-700"><CheckCircle className="w-4 h-4 text-green-500 mr-2"/> Tối đa 20 sản phẩm</li>
+                                    </ul>
+                                    <button className="w-full py-3 rounded-xl border-2 border-blue-600 text-blue-600 font-bold hover:bg-blue-50 transition">Đăng Ký Free</button>
+                                </div>
+
+                                {/* Pro */}
+                                <div className="relative border-2 border-blue-600 rounded-2xl p-8 shadow-xl bg-white transform md:-translate-y-4">
+                                    <div className="absolute top-0 right-0 bg-blue-600 text-white text-xs font-bold px-3 py-1 rounded-bl-lg rounded-tr-lg">PHỔ BIẾN NHẤT</div>
+                                    <h3 className="text-xl font-bold text-slate-900 mb-2">Gói Pro</h3>
+                                    <p className="text-slate-500 text-sm mb-6">Dành cho chủ shop chuyên nghiệp</p>
+                                    <div className="text-3xl font-bold text-blue-600 mb-6">Liên hệ</div>
+                                    <ul className="space-y-4 mb-8 text-sm">
+                                        <li className="flex items-center text-slate-700"><CheckCircle className="w-4 h-4 text-blue-600 mr-2"/> <strong>Không giới hạn sản phẩm</strong></li>
+                                        <li className="flex items-center text-slate-700"><CheckCircle className="w-4 h-4 text-blue-600 mr-2"/> Quản lý đa chi nhánh</li>
+                                        <li className="flex items-center text-slate-700"><CheckCircle className="w-4 h-4 text-blue-600 mr-2"/> Full tính năng Kho - Thu Chi</li>
+                                        <li className="flex items-center text-slate-700"><CheckCircle className="w-4 h-4 text-blue-600 mr-2"/> AI Phân tích & Cảnh báo</li>
+                                        <li className="flex items-center text-slate-700"><CheckCircle className="w-4 h-4 text-blue-600 mr-2"/> Tự động CSKH</li>
+                                    </ul>
+                                    <button onClick={() => scrollToSection('cta-footer')} className="w-full py-3 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-600 text-white font-bold hover:shadow-lg transition">Đăng Ký Ngay</button>
+                                </div>
+
+                                {/* Enterprise */}
+                                <div className="border border-slate-200 rounded-2xl p-8 hover:shadow-lg transition bg-slate-50">
+                                    <h3 className="text-xl font-bold text-slate-900 mb-2">Enterprise</h3>
+                                    <p className="text-slate-500 text-sm mb-6">Giải pháp tuỳ chỉnh</p>
+                                    <div className="text-3xl font-bold text-slate-900 mb-6">Thỏa thuận</div>
+                                    <ul className="space-y-4 mb-8 text-sm">
+                                        <li className="flex items-center text-slate-700"><CheckCircle className="w-4 h-4 text-slate-500 mr-2"/> Tuỳ chỉnh theo ngành hàng</li>
+                                        <li className="flex items-center text-slate-700"><CheckCircle className="w-4 h-4 text-slate-500 mr-2"/> Tích hợp POS - ERP riêng</li>
+                                        <li className="flex items-center text-slate-700"><CheckCircle className="w-4 h-4 text-slate-500 mr-2"/> AI Phân tích nâng cao</li>
+                                        <li className="flex items-center text-slate-700"><CheckCircle className="w-4 h-4 text-slate-500 mr-2"/> Hỗ trợ kỹ thuật 24/7</li>
+                                    </ul>
+                                    <button className="w-full py-3 rounded-xl border border-slate-300 text-slate-600 font-bold hover:bg-slate-200 transition">Liên Hệ Tư Vấn</button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* SECTION 8: FAQ */}
+                    <section className="py-20 bg-slate-50">
+                        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+                            <h2 className="text-3xl font-bold text-center text-slate-900 mb-12">Câu Hỏi Thường Gặp</h2>
+                            <div className="space-y-4">
+                                {[
+                                    {
+                                        q: "Tôi không rành công nghệ có dùng được không?",
+                                        a: "Chắc chắn ĐƯỢC. Giao diện được thiết kế tối giản, trực quan. Chúng tôi có video hướng dẫn chi tiết và đội ngũ support 1-1."
+                                    },
+                                    {
+                                        q: "Phần mềm có phù hợp bán hàng online không?",
+                                        a: "Có. Hệ thống hỗ trợ bán hàng đa kênh, tích hợp quản lý đơn hàng từ Facebook, Website về một nơi."
+                                    },
+                                    {
+                                        q: "Dữ liệu của tôi có an toàn không?",
+                                        a: "Tuyệt đối an toàn. Chúng tôi sử dụng công nghệ bảo mật nhiều lớp và sao lưu dữ liệu liên tục (Cloud Backup) để tránh mất mát."
+                                    },
+                                    {
+                                        q: "Tôi có thể xuất báo cáo ra file không?",
+                                        a: "Có. Bạn có thể xuất báo cáo doanh thu, tồn kho ra file Excel, PDF hoặc cài đặt gửi tự động qua Email."
+                                    }
+                                ].map((item, index) => (
+                                    <div key={index} className="bg-white rounded-lg shadow-sm overflow-hidden">
+                                        <button 
+                                            onClick={() => toggleFaq(index)}
+                                            className="w-full px-6 py-4 text-left font-bold text-slate-800 flex justify-between items-center focus:outline-none"
+                                        >
+                                            {item.q}
+                                            {activeFaq === index ? <ChevronUp className="text-blue-600"/> : <ChevronDown className="text-slate-400"/>}
+                                        </button>
+                                        {activeFaq === index && (
+                                            <div className="px-6 pb-4 text-slate-600 bg-slate-50 text-sm">
+                                                {item.a}
+                                            </div>
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* SECTION 9: CTA FINAL & FOOTER */}
+                    <section id="cta-footer" className="bg-slate-900 text-white pt-20 pb-10">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                            
+                            {/* Main CTA */}
+                            <div className="bg-gradient-to-r from-blue-700 to-cyan-700 rounded-3xl p-8 md:p-12 flex flex-col md:flex-row items-center justify-between mb-20 shadow-2xl relative overflow-hidden">
+                                <div className="absolute top-0 right-0 w-64 h-64 bg-white opacity-5 rounded-full -mr-10 -mt-10"></div>
+                                <div className="mb-8 md:mb-0 md:pr-8 z-10">
+                                    <h2 className="text-3xl font-bold mb-4">Quản Lý Doanh Nghiệp Thông Minh</h2>
+                                    <p className="text-blue-100 text-lg mb-6">Giảm gánh nặng vận hành – Tập trung bán hàng & tăng lợi nhuận ngay hôm nay.</p>
+                                    
+                                    {/* Bank Info Box */}
+                                    <div className="bg-white/10 backdrop-blur-sm p-6 rounded-xl border border-white/20">
+                                        <h4 className="font-bold text-yellow-400 mb-4 flex items-center text-sm"><CreditCard className="mr-2 w-4 h-4"/> THÔNG TIN THANH TOÁN</h4>
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                                            <div>
+                                                <p className="text-slate-300 text-xs">Ngân hàng</p>
+                                                <p className="font-bold text-lg">BIDV</p>
+                                            </div>
+                                            <div>
+                                                <p className="text-slate-300 text-xs">Số Tài Khoản</p>
+                                                <p className="font-bold text-lg text-white">8897291237</p>
+                                            </div>
+                                            <div className="md:col-span-2">
+                                                <p className="text-slate-300 text-xs">Chủ Tài Khoản</p>
+                                                <p className="font-bold text-lg uppercase">LUONG ANH VIET</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div className="flex flex-col gap-4 w-full md:w-auto z-10">
+                                    <button className="px-8 py-4 bg-white text-blue-800 rounded-full font-bold text-lg hover:bg-slate-100 shadow-lg transition text-center whitespace-nowrap">
+                                        Dùng Thử Miễn Phí 7 Ngày
+                                    </button>
+                                    <button className="px-8 py-4 bg-transparent border border-white text-white rounded-full font-bold text-lg hover:bg-white/10 transition text-center whitespace-nowrap">
+                                        Xem Demo Trực Quan
+                                    </button>
+                                </div>
+                            </div>
+
+                            {/* Footer Info */}
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 border-t border-slate-800 pt-12">
+                                <div>
+                                    <span className="text-2xl font-bold text-white mb-6 block">DMP SME</span>
+                                    <p className="text-slate-400 mb-6 text-sm">Giải pháp quản lý và tự động hóa doanh nghiệp hàng đầu dành cho SME & Hộ kinh doanh tại Việt Nam.</p>
+                                    <div className="flex space-x-4">
+                                        <a href="https://www.facebook.com/profile.php?id=61585160301075" target="_blank" rel="noreferrer" className="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center hover:bg-blue-600 transition text-slate-400 hover:text-white">
+                                            <Facebook size={18} />
+                                        </a>
+                                        <a href="https://www.tiktok.com/@vietbuildapp" target="_blank" rel="noreferrer" className="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center hover:bg-black transition text-slate-400 hover:text-white">
+                                            <TikTokIcon className="w-4 h-4" />
+                                        </a>
+                                        <a href="https://www.youtube.com/@DMPNextGenAI" target="_blank" rel="noreferrer" className="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center hover:bg-red-600 transition text-slate-400 hover:text-white">
+                                            <Youtube size={18} />
+                                        </a>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <h4 className="text-lg font-bold mb-6">Liên Hệ</h4>
+                                    <ul className="space-y-4 text-slate-400 text-sm">
+                                        <li className="flex items-start">
+                                            <Phone className="w-4 h-4 mr-3 mt-1 text-blue-500" />
+                                            <span>0976863675</span>
+                                        </li>
+                                        <li className="flex items-start">
+                                            <MapPin className="w-4 h-4 mr-3 mt-1 text-blue-500" />
+                                            <span>Trụ Sở Chính: 198 - Núi Thành - Hải Châu - Đà Nẵng</span>
+                                        </li>
+                                        <li className="flex items-start">
+                                            <MapPin className="w-4 h-4 mr-3 mt-1 text-blue-500" />
+                                            <span>Cơ Sở 2: 06 - Nguyễn Bính - Xuân Phú - TP. Huế</span>
+                                        </li>
+                                    </ul>
+                                </div>
+
+                                <div>
+                                    <h4 className="text-lg font-bold mb-6">Giải Pháp</h4>
+                                    <ul className="space-y-3 text-slate-400 text-sm">
+                                        <li><a href="#" className="hover:text-blue-500 transition">Quản lý bán hàng</a></li>
+                                        <li><a href="#" className="hover:text-blue-500 transition">Quản lý kho</a></li>
+                                        <li><a href="#" className="hover:text-blue-500 transition">Quản lý dòng tiền</a></li>
+                                        <li><a href="#" className="hover:text-blue-500 transition">AI Marketing</a></li>
+                                    </ul>
+                                </div>
+                                
+                                <div>
+                                    <h4 className="text-lg font-bold mb-6">Hỗ Trợ</h4>
+                                    <ul className="space-y-3 text-slate-400 text-sm">
+                                        <li><a href="#" className="hover:text-blue-500 transition">Hướng dẫn sử dụng</a></li>
+                                        <li><a href="#" className="hover:text-blue-500 transition">Câu hỏi thường gặp</a></li>
+                                        <li><a href="#" className="hover:text-blue-500 transition">Chính sách bảo mật</a></li>
+                                    </ul>
+                                    <div className="mt-6 text-xs text-slate-500">
+                                        Website: <a href="https://www.dmpnextgenai.com" className="text-blue-400 hover:underline">www.dmpnextgenai.com</a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="border-t border-slate-800 mt-12 pt-8 text-center text-slate-500 text-xs">
+                                &copy; {new Date().getFullYear()} DMP NextGen AI. All rights reserved.
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            );
+        };
+
+        const root = createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
